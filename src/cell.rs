@@ -78,6 +78,16 @@ impl CellSet {
         Self(state)
     }
 
+    pub fn rows() -> Vec<Self> {
+        vec![
+            Self::row(0),
+            Self::row(1),
+            Self::row(2),
+            Self::row(3),
+            Self::row(4),
+        ]
+    }
+
     /// Constructs the set of cells for the corresponding column.
     /// Note: we use a 0-based index here instead of the A-D notation of the game!
     pub fn col(c: u32) -> Self {
@@ -85,6 +95,33 @@ impl CellSet {
             let index = 4 * r + c;
             acc + Cell(index).mask()
         });
+        Self(state)
+    }
+
+    pub fn cols() -> Vec<Self> {
+        vec![Self::col(0), Self::col(1), Self::col(2), Self::col(3)]
+    }
+
+    pub const fn corners() -> Self {
+        let state = Cell(0).mask() + Cell(3).mask() + Cell(16).mask() + Cell(19).mask();
+        Self(state)
+    }
+
+    pub const fn edges() -> Self {
+        let state = Cell(0).mask()
+            + Cell(1).mask()
+            + Cell(2).mask()
+            + Cell(3).mask()
+            + Cell(4).mask()
+            + Cell(7).mask()
+            + Cell(8).mask()
+            + Cell(11).mask()
+            + Cell(12).mask()
+            + Cell(15).mask()
+            + Cell(16).mask()
+            + Cell(17).mask()
+            + Cell(18).mask()
+            + Cell(19).mask();
         Self(state)
     }
 
