@@ -3,9 +3,6 @@ use {
     std::fmt,
 };
 
-pub type AtomicCondition = fn(State, Cell) -> bool;
-pub type UnitaryCounting = fn(State, CellSet) -> u32;
-
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Deductions {
     pub innocents: Vec<Cell>,
@@ -75,17 +72,17 @@ pub fn compute_deductions(constraints: &[Constraint]) -> Option<Deductions> {
 /// least significant bit corresponds to the A1 cell, and then following
 /// row-major order from there. I.e. `n & 1 > 0` iff A1 is a criminal
 /// in the assignment represented by `n`.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct State(u32);
 
 impl State {
     pub fn satisfies(self, constraint: &Constraint) -> bool {
         match constraint {
-            Constraint::Atomic(c) => (c.condition)(self, c.cell),
-            Constraint::Unitary(c) => c.condition.evaluate((c.counting_fn)(self, c.set)),
+            Constraint::Atomic(c) => (c.condition.function)(self, c.cell),
+            Constraint::Unitary(c) => c.condition.evaluate((c.counting_fn.function)(self, c.set)),
             Constraint::Collection(c) => match c.condition {
                 CollectionCondition::Greatest(index) => {
-                    let max = (c.counting_fn)(self, c.sets[index]);
+                    let max = (c.counting_fn.function)(self, c.sets[index]);
                     self.is_greatest(c.sets.iter().map(|set| (*set, c.counting_fn)), max, index)
                 }
                 CollectionCondition::Equal => {
@@ -99,7 +96,7 @@ impl State {
                 CollectionCondition::Greatest(index) => {
                     let max = {
                         let (set, counting_fn) = c.sets_with_counting[index];
-                        counting_fn(self, set)
+                        (counting_fn.function)(self, set)
                     };
                     self.is_greatest(c.sets_with_counting.iter().copied(), max, index)
                 }
@@ -127,7 +124,7 @@ impl State {
             if i == max_index {
                 continue;
             }
-            let value = counting_fn(self, set);
+            let value = (counting_fn.function)(self, set);
             if max <= value {
                 return false;
             }
@@ -142,8 +139,9 @@ impl State {
         let Some((set, counting_fn)) = sets_with_counting.next() else {
             return true;
         };
-        let first_value = counting_fn(self, set);
-        sets_with_counting.all(|(set, counting_fn)| counting_fn(self, set) == first_value)
+        let first_value = (counting_fn.function)(self, set);
+        sets_with_counting
+            .all(|(set, counting_fn)| (counting_fn.function)(self, set) == first_value)
     }
 
     fn single_equal<I>(self, sets_with_counting: I, value: u32) -> bool
@@ -151,7 +149,7 @@ impl State {
         I: Iterator<Item = (CellSet, UnitaryCounting)>,
     {
         sets_with_counting
-            .filter(|(set, counting_fn)| counting_fn(self, *set) == value)
+            .filter(|(set, counting_fn)| (counting_fn.function)(self, *set) == value)
             .count()
             == 1
     }
@@ -165,7 +163,7 @@ impl State {
     }
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Constraint {
     // single cell
     Atomic(AtomicConstraint),
@@ -183,14 +181,14 @@ impl Constraint {
     pub const fn innocent_cell(cell: Cell) -> Self {
         Self::Atomic(AtomicConstraint {
             cell,
-            condition: atomic_is_innocent,
+            condition: CountingKind::Innocent.as_condition(),
         })
     }
 
     pub const fn criminal_cell(cell: Cell) -> Self {
         Self::Atomic(AtomicConstraint {
             cell,
-            condition: atomic_is_criminal,
+            condition: CountingKind::Criminal.as_condition(),
         })
     }
 
@@ -242,14 +240,29 @@ pub enum CountingKind {
 
 impl CountingKind {
     const fn as_fn(self) -> UnitaryCounting {
-        match self {
+        let function = match self {
             Self::Innocent => count_innocents,
             Self::Criminal => count_criminals,
+        };
+        UnitaryCounting {
+            kind: self,
+            function,
+        }
+    }
+
+    const fn as_condition(self) -> AtomicCondition {
+        let function = match self {
+            Self::Innocent => atomic_is_innocent,
+            Self::Criminal => atomic_is_criminal,
+        };
+        AtomicCondition {
+            kind: self,
+            function,
         }
     }
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum NumericCondition {
     Equals(u32),
     Odd,
@@ -266,7 +279,7 @@ impl NumericCondition {
     }
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CollectionCondition {
     // The value at the given index is the greatest (strict) in the collection.
     Greatest(usize),
@@ -276,36 +289,60 @@ pub enum CollectionCondition {
     SingleEqual(u32),
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AtomicConstraint {
     cell: Cell,
     condition: AtomicCondition,
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UnitaryConstraint {
     set: CellSet,
     counting_fn: UnitaryCounting,
     condition: NumericCondition,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CollectionConstraint {
     sets: Vec<CellSet>,
     counting_fn: UnitaryCounting,
     condition: CollectionCondition,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PolyConstraint {
     sets_with_counting: Vec<(CellSet, UnitaryCounting)>,
     condition: CollectionCondition,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ConnectedConstraint {
     cells: Vec<Cell>,
     kind: CountingKind,
+}
+
+#[derive(Debug, Copy, Clone, Eq)]
+struct AtomicCondition {
+    kind: CountingKind,
+    function: fn(State, Cell) -> bool,
+}
+
+impl PartialEq for AtomicCondition {
+    fn eq(&self, other: &Self) -> bool {
+        self.kind == other.kind
+    }
+}
+
+#[derive(Debug, Copy, Clone, Eq)]
+struct UnitaryCounting {
+    kind: CountingKind,
+    function: fn(State, CellSet) -> u32,
+}
+
+impl PartialEq for UnitaryCounting {
+    fn eq(&self, other: &Self) -> bool {
+        self.kind == other.kind
+    }
 }
 
 fn atomic_is_innocent(state: State, cell: Cell) -> bool {

@@ -1,0 +1,283 @@
+[
+  {
+    "innocent": "B4"
+  },
+  {
+    "poly": {
+      "sets": [
+        [
+          {
+            "explicit": "B1,B2,B3,B4"
+          },
+          {
+            "criminal": true
+          }
+        ],
+        [
+          {
+            "explicit": "B1,B2,B3,B4"
+          },
+          {
+            "innocent": true
+          }
+        ]
+      ],
+      "condition": {
+        "greatest": 0
+      }
+    }
+  },
+  {
+    "criminal": "B1"
+  },
+  {
+    "criminal": "B2"
+  },
+  {
+    "criminal": "B3"
+  },
+  {
+    "collection": {
+      "sets": {
+        "explicit": [
+          {
+            "neighbors": "D2"
+          },
+          {
+            "neighbors": "D5"
+          }
+        ]
+      },
+      "counting": {
+        "innocent": true
+      },
+      "condition": {
+        "equal": true
+      }
+    }
+  },
+  {
+    "collection": {
+      "sets": {
+        "explicit": [
+          {
+            "explicit": "A4,C5"
+          },
+          {
+            "explicit": "A1,B1,A2"
+          },
+          {
+            "explicit": "C1,B2,C2"
+          },
+          {
+            "explicit": "D1,A3"
+          },
+          {
+            "explicit": "D2,A5"
+          },
+          {
+            "explicit": "C3,C4,D4"
+          },
+          {
+            "explicit": "B4,B5"
+          },
+          {
+            "explicit": "D3,D5"
+          }
+        ]
+      },
+      "counting": {
+        "innocent": true
+      },
+      "condition": {
+        "greatest": 0
+      }
+    }
+  },
+  {
+    "connected": {
+      "cells": [
+        "A2",
+        "A3",
+        "A4",
+        "A5"
+      ],
+      "kind": {
+        "innocent": true
+      }
+    }
+  },
+  {
+    "innocent": "A4"
+  },
+  {
+    "innocent": "C5"
+  },
+  {
+    "criminal": "B5"
+  },
+  {
+    "unitary": {
+      "set": {
+        "neighbors": "C5"
+      },
+      "counting": {
+        "innocent": true
+      },
+      "condition": {
+        "equals": 2
+      }
+    }
+  },
+  {
+    "collection": {
+      "sets": {
+        "cols": true
+      },
+      "counting": {
+        "criminal": true
+      },
+      "condition": {
+        "single_equal": 2
+      }
+    }
+  },
+  {
+    "unitary": {
+      "set": {
+        "neighbors": "D2"
+      },
+      "counting": {
+        "innocent": true
+      },
+      "condition": {
+        "equals": 2
+      }
+    }
+  },
+  {
+    "unitary": {
+      "set": {
+        "intersect": [
+          {
+            "neighbors": "D2"
+          },
+          {
+            "explicit": "C1,D1"
+          }
+        ]
+      },
+      "counting": {
+        "innocent": true
+      },
+      "condition": {
+        "equals": 1
+      }
+    }
+  },
+  {
+    "criminal": "C3"
+  },
+  {
+    "criminal": "D5"
+  },
+  {
+    "unitary": {
+      "set": {
+        "corners": true
+      },
+      "counting": {
+        "innocent": true
+      },
+      "condition": {
+        "equals": 2
+      }
+    }
+  },
+  {
+    "unitary": {
+      "set": {
+        "intersect": [
+          {
+            "corners": true
+          },
+          {
+            "row": 5
+          }
+        ]
+      },
+      "counting": {
+        "innocent": true
+      },
+      "condition": {
+        "equals": 1
+      }
+    }
+  },
+  {
+    "innocent": "A5"
+  },
+  {
+    "criminal": "A2"
+  },
+  {
+    "criminal": "D2"
+  },
+  {
+    "unitary": {
+      "set": {
+        "edges": true
+      },
+      "counting": {
+        "innocent": true
+      },
+      "condition": {
+        "equals": 6
+      }
+    }
+  },
+  {
+    "unitary": {
+      "set": {
+        "intersect": [
+          {
+            "edges": true
+          },
+          {
+            "neighbors": "D2"
+          }
+        ]
+      },
+      "counting": {
+        "innocent": true
+      },
+      "condition": {
+        "equals": 2
+      }
+    }
+  },
+  {
+    "innocent": "D1"
+  },
+  {
+    "innocent": "D3"
+  },
+  {
+    "innocent": "D4"
+  },
+  {
+    "criminal": "A1"
+  },
+  {
+    "criminal": "C1"
+  },
+  {
+    "criminal": "C2"
+  },
+  {
+    "criminal": "A3"
+  },
+  {
+    "criminal": "C4"
+  }
+]
