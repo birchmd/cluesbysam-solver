@@ -12,3 +12,26 @@ same value, thus revealing new cells as either Innocent or Criminal.
 
 The clues must be entered manually by the user following a DSL that is meant to encode the possible clues.
 Internally this DSL is used to interpret the constraints as bitwise constraints.
+
+## Usage
+
+Build the program from source:
+
+```
+cargo build --release
+```
+
+The program takes a JSON file representing the clues and deductions done so far as input:
+
+```
+target/release/cluesbysam-solver -c res/example.json
+```
+
+There is an example JSON file in the repository.
+
+The idea is to incrementally build up the input file as the puzzle is solved.
+Start by writing the initial marked cell and its clue, then run the program to get the first deduction.
+Mark the cells in the puzzle as indicated by the program output and update the file with the newly revealed clues before running the program again.
+Repeat this process until the puzzle is solved.
+
+Note: the embedding of the natural language clues into the JSON model required by the program must be done manually at this time.
